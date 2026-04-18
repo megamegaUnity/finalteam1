@@ -1,0 +1,76 @@
+{% load static %}
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
+    <title>Регистрация</title>
+    <link rel="stylesheet" href="{% static 'main/css/style.css' %}">
+
+    <!-- Получаем шрифт Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Получаем шрифт Inter -->
+
+</head>
+<body>
+<header class="main-header">
+    <div class="header-container">
+        <div class="header-left">
+            <img src="{% static 'main/images/logo.png' %}" alt="Logo" class="logo-img">
+            <span class="brand-text"><strong>Cortexis</strong><span>Home</span></span>
+        </div>
+
+        <nav class="header-right">
+            <a href="{% url 'home' %}" class="link">Главная</a>
+            <a href="/about/" class="link">О нас</a>
+
+            <div class="user-profile">
+                <img src="{% static 'main/images/avatar.png' %}" alt="Profile" class="profile-icon">
+                <span class="status-text">Вход в процессе...</span>
+            </div>
+
+            <a href="{% url 'register' %}">
+                <button class="register-btn">Регистрация</button>
+            </a>
+        </nav>
+    </div>
+</header>
+
+
+<main class="reg-page">
+    <video autoplay loop muted playsinline
+       class="image-reg"
+       poster="{% static 'main/images/reg_variation.png' %}">
+    <source src="{% static 'main/videos/corti_reg.mp4' %}" type="video/mp4">
+</video>
+
+    <div class="form-container">
+        <h1 class="registration">Вход</h1>
+
+        <form class="reg-form" method="POST"> {% csrf_token %}
+            <div class="input-group">
+                <label>Ваш логин или электронная почта</label>
+                <input type="text" name="username" placeholder="Введите текст..." required>
+            </div>
+
+            <div class="input-group">
+                <label>Введите пароль</label>
+                <input type="password" name="password" placeholder="Введите текст..." required>
+                {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors|join:', ' }}</div>{% endif %}
+                <a href="{% url 'register' %}" class="login-link">Ещё нет аккаунта? Регистрация ➞</a>
+                <a href="{% url 'register' %}" class="login-link">Забыли пароль? ➞</a>
+            </div>
+
+            <div class="button-group">
+
+                <button type="button" class="btn-back" onclick="history.back()">Назад</button>
+                <button type="submit" class="btn-next">Далее</button>
+            </div>
+        </form>
+    </div>
+</main>
+</body>
+</html>

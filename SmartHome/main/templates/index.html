@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="refresh" content="5">
+    <title>Iskra SmartHome Console</title>
+    <style>
+        body { background-color: #1a1a1a; color: #33ff33; font-family: 'Courier New', monospace; padding: 20px; }
+        .console-box {
+            background-color: #000; border: 2px solid #33ff33; height: 400px;
+            overflow-y: auto; padding: 15px;
+        }
+        .line { margin-bottom: 5px; font-size: 0.9em; border-bottom: 1px solid #111; }
+        .time { color: #888; margin-right: 10px; }
+        .prefix { color: #ff33ff; }
+        .input-area { margin-top: 15px; display: flex; gap: 10px; }
+        input {
+            background: #000; border: 1px solid #33ff33; color: #33ff33;
+            padding: 10px; flex-grow: 1; outline: none;
+        }
+        button {
+            background: #33ff33; color: #000; border: none;
+            padding: 10px 20px; cursor: pointer; font-weight: bold;
+        }
+        h1 { text-align: center; letter-spacing: 5px; color: #fff; text-transform: uppercase; }
+    </style>
+</head>
+<body>
+    <div>
+        <div>Пользователь: {{ request.user.username }}</div>
+        <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit">LOGOUT</button>
+        </form>
+    </div>
+
+    <h1>SmartHome Monitor</h1>
+
+    <div class="console-box" id="console">
+        {% for entry in history %}
+            <div class="line">
+                <span class="time">[{{ entry.timestamp|date:"H:i:s" }}]</span>
+                <span class="prefix">>>></span>
+                {{ entry.value }}
+            </div>
+        {% empty %}
+            <div>Ожидание данных...</div>
+        {% endfor %}
+    </div>
+
+    <div class="input-area">
+        <span style="color: #ff33ff; align-self: center;">CMD></span>
+        <input type="text" id="cmd-input" placeholder="Введите команду...">
+        <button onclick="executeCommand()">SEND</button>
+    </div>
+
+<script>
+    function scrollToBottom() {
+        const consoleBox = document.getElementById("console");
+        if (consoleBox) {
+            consoleBox.scrollTop = consoleBox.scrollHeight;
+        }
+    }
+
+    window.onload = function() {
+        scrollToBottom();
+    };
+
+    function executeCommand() {
+        const input = document.getElementById('cmd-input');
+        const cmd = input.value;
+        if (!cmd) return;
+
+        fetch(`/send-command/?cmd=${encodeURIComponent(cmd)}`)
+            .then(r => r.json())
+            .then(data => {
+                input.value = '';
+                location.reload();
+            })
+            .catch(err => console.error('Ошибка отправки:', err));
+    }
+
+    document.getElementById('cmd-input').addEventListener('keypress', function (e) {
+        if (e.key === 'Enter') {
+            executeCommand();
+        }
+    });
+</script>
+</body>
+</html>
